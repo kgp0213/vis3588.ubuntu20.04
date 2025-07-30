@@ -158,18 +158,18 @@ elif [ "$TARGET" == "lite" ]; then
     \${APT_INSTALL}  
 fi
 
-pip3 install python-periphery Adafruit-Blinka -i https://mirrors.aliyun.com/pypi/simple/
+pip3 install python-periphery Adafruit-Blinka numpy opencv-python gpiozero Pillow pynput -i https://mirrors.aliyun.com/pypi/simple/
 
-HOST=lubancat
+HOST=vis3588
 
 # Create User
-useradd -G sudo -m -s /bin/bash cat
-passwd cat <<IEOF
+useradd -G sudo -m -s /bin/bash vis
+passwd vis <<IEOF
 temppwd
 temppwd
 IEOF
-gpasswd -a cat video
-gpasswd -a cat audio
+gpasswd -a vis video
+gpasswd -a vis audio
 passwd root <<IEOF
 root
 root
@@ -179,7 +179,7 @@ IEOF
 sed -i '/pam_securetty.so/s/^/# /g' /etc/pam.d/login
 
 # hostname
-echo lubancat > /etc/hostname
+echo vis3588 > /etc/hostname
 
 # set localtime
 ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
