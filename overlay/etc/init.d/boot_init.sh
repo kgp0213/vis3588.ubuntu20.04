@@ -1,7 +1,7 @@
 #!/bin/bash -e
 #脚本开头设置了 set -e 命令失败时会立即退出。此时可以通过 || 覆盖
 ### BEGIN INIT INFO
-# Provides:          LubanCat
+# Provides:          vis3588
 # Required-Start:
 # Required-Stop:
 # Default-Start:
