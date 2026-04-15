@@ -124,6 +124,16 @@ sudo tar -xpf ubuntu-base-$TARGET-$ARCH-*.tar.gz
 sudo mkdir -p $TARGET_ROOTFS_DIR/packages
 sudo cp -rpf packages/$ARCH/* $TARGET_ROOTFS_DIR/packages
 
+# 把仓库里的新版 adbd 一起放进 rootfs 构建目录，供 chroot 阶段覆盖
+# rktoolkit 包内自带的是旧版 adbd，会让主机侧 adb 误显示为 Nexus_4/occam/mako。
+# SDK 的工具目录在 64 位场景下使用 aarch64 命名，而这里的 ARCH 变量是 arm64，
+# 因此需要做一层映射，避免 ../device/rockchip/common/tools/arm64/adbd 找不到。
+TOOL_ARCH="$ARCH"
+[ "$ARCH" = "arm64" ] && TOOL_ARCH="aarch64"
+sudo mkdir -p $TARGET_ROOTFS_DIR/packages/device-tools/$ARCH
+sudo cp -f ../device/rockchip/common/tools/$TOOL_ARCH/adbd \
+	$TARGET_ROOTFS_DIR/packages/device-tools/$ARCH/adbd
+
 #GPU/CAMERA packages folder
 install_packages
 sudo mkdir -p $TARGET_ROOTFS_DIR/packages/install_packages
@@ -284,6 +294,16 @@ fi
 
 echo -e "\033[47;36m ----- Install rktoolkit ----- \033[0m"
 \${APT_INSTALL} /packages/rktoolkit/*.deb
+
+# 安装完 rktoolkit 后，强制用仓库中的新版 adbd 覆盖旧版 adbd。
+# 这里必须放在 rktoolkit 安装之后，否则 deb 包里的旧 adbd 会再次把它覆盖掉。
+if [ -f /packages/device-tools/$ARCH/adbd ]; then
+    echo -e "\033[47;36m ----- Replace adbd ----------- \033[0m"
+    cp -f /packages/device-tools/$ARCH/adbd /usr/bin/adbd
+    chmod 0755 /usr/bin/adbd
+else
+    echo "WARN: /packages/device-tools/$ARCH/adbd not found, keep rktoolkit adbd"
+fi
 
 if [[ "$TARGET" == "gnome" ||  "$TARGET" == "xfce" || "$TARGET" == "gnome-full" || "$TARGET" == "xfce-full" ]]; then
     echo -e "\033[47;36m ------ Install ffmpeg ------- \033[0m"
